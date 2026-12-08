@@ -461,10 +461,37 @@ function notifyCollector(containerId) {
 
     const phone = MUNICIPAL_WHATSAPP;
 
+    const cards = [...document.querySelectorAll('.container-card')];
+
+    const card = cards.find(el =>
+        el.querySelector('.container-id')?.textContent.trim() ===
+        String(containerId)
+    );
+
+    if (!card) {
+        showToast('No se encontró el contenedor', 'error');
+        return;
+    }
+
+    const name =
+        card.querySelector('h3')?.textContent.trim() || 'Contenedor';
+
+    const location =
+        card.querySelector('.container-location')?.textContent.trim() ||
+        'Sin ubicación';
+
+    const level =
+        card.querySelector('.fill-label strong')?.textContent.trim() ||
+        'Sin información';
+
     const message =
-        `🚨 ECOTRACK - ALERTA MUNICIPAL\n\n` +
-        `Se requiere revisar el contenedor ${containerId}.\n\n` +
-        `Sistema de monitoreo EcoTrack.`;
+        `🚨 ALERTA ECOTRACK\n\n` +
+        `Contenedor: ${name}\n` +
+        `Código: ${containerId}\n` +
+        `Ubicación: ${location}\n` +
+        `Nivel de llenado: ${level}\n\n` +
+        `Se requiere revisar y gestionar su recolección.\n\n` +
+        `Sistema EcoTrack - Municipalidad de Llay-Llay.`;
 
     const url =
         `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -473,7 +500,7 @@ function notifyCollector(containerId) {
 
     if (!whatsappWindow) {
         showToast(
-            'El navegador bloqueó la ventana de WhatsApp. Permite las ventanas emergentes.',
+            'El navegador bloqueó WhatsApp. Permite las ventanas emergentes.',
             'error'
         );
         return;
@@ -484,7 +511,7 @@ function notifyCollector(containerId) {
         containerId
     );
 
-    showToast('Abriendo WhatsApp municipal');
+    showToast('Abriendo WhatsApp');
 }
 
 // ========== COLLECTORS ==========
@@ -1058,3 +1085,4 @@ document.addEventListener('DOMContentLoaded', () => {
         initApp();
     }
 });
+
