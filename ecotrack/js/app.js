@@ -7,13 +7,16 @@
 // ========== SUPABASE ==========
 
 const SUPABASE_URL = "https://kpabrnotrbhvsxhnidlj.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_UEZdkAfWpfJGNYYaFzay1A_O1sg-MNz";
 
 const ecoMunicipalDB = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+// ========== WHATSAPP MUNICIPAL ==========
+
+const MUNICIPAL_WHATSAPP = "56937148374";
 
 // ========== INITIAL DATA ==========
 
@@ -419,7 +422,7 @@ async function renderContainers() {
                         style="width:100%"
                         onclick="notifyCollector('${c.id}')"
                         ${c.status === 'Desconectado' ? 'disabled' : ''}>
-                        Notificar Recolector
+                        Notificar Municipalidad
                     </button>
                 </div>
 
@@ -452,42 +455,36 @@ function generateTestAlert() {
     showToast('Alerta de prueba generada');
 }
 
-// ========== NOTIFY COLLECTOR ==========
+// ========== WHATSAPP MUNICIPAL ==========
 
 function notifyCollector(containerId) {
-    const collectors = getData('ecotrack_collectors') || [];
 
-    const active = collectors.filter(c =>
-        c.autoAlerts && c.activo !== false
-    );
-
-    const collector = active[0] ||
-        collectors.find(c => c.activo !== false);
-
-    if (!collector) {
-        showToast('No hay recolectores activos registrados', 'error');
-        return;
-    }
+    const phone = MUNICIPAL_WHATSAPP;
 
     const message =
-        `EcoTrack: Se requiere revisar el contenedor ${containerId}.`;
-
-    const phone = String(collector.whatsapp || '').replace(/\D/g, '');
-
-    if (!phone) {
-        showToast('El recolector no tiene WhatsApp registrado', 'error');
-        return;
-    }
+        `🚨 ECOTRACK - ALERTA MUNICIPAL\n\n` +
+        `Se requiere revisar el contenedor ${containerId}.\n\n` +
+        `Sistema de monitoreo EcoTrack.`;
 
     const url =
         `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
-    window.open(url, '_blank');
+    const whatsappWindow = window.open(url, '_blank');
+
+    if (!whatsappWindow) {
+        showToast(
+            'El navegador bloqueó la ventana de WhatsApp. Permite las ventanas emergentes.',
+            'error'
+        );
+        return;
+    }
 
     addAlert(
-        `Se preparó una notificación para ${collector.name} del contenedor ${containerId}.`,
+        `Se preparó una notificación municipal para el contenedor ${containerId}.`,
         containerId
     );
+
+    showToast('Abriendo WhatsApp municipal');
 }
 
 // ========== COLLECTORS ==========
